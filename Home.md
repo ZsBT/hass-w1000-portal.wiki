@@ -1,3 +1,3 @@
-## What are you searching for?
+## What are you curious about?
 
 [[Troubleshooting]], or [[Examples]]?
