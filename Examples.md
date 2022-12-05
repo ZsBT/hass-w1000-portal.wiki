@@ -12,7 +12,7 @@ This saves the last delta to the helper
   trigger:
   - platform: state
     entity_id:
-    - sensor.w1000_oraallas
+    - sensor.w1000_import
   condition:
   - condition: template
     value_template: '{{ (trigger.to_state.state != ''unknown'') and ( trigger.from_state.state
@@ -70,7 +70,7 @@ cards:
   - type: entities
     title: Rezsidémon
     entities:
-      - entity: sensor.w1000_oraallas
+      - entity: sensor.w1000_import
         secondary_info: last-changed
       - entity: sensor.tegnapi_aramfogyasztas
         name: tegnapi áramfogyasztás
