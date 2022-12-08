@@ -1,4 +1,4 @@
-## Calculate prices for rezsicsökkentés bullshit and show them on your dashboard
+## Rezsicsökkentés bullshit on Lovelace
 
 To compose something like this, create a number helper `aramfogyasztas_napi`. This will store the power consumed by yesterday.
 ![image](https://user-images.githubusercontent.com/4962619/203760464-8e4a0a0f-37fb-4d6d-bd9b-7300581ffd93.png)
