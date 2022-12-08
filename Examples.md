@@ -95,3 +95,66 @@ cards:
         name: havi számlára vetítve
     hours_to_show: 300
 ```
+
+## Import/Export overall brief
+
+Thanks to @wrobi for sharing this:
+
+![image](https://user-images.githubusercontent.com/4962619/206485531-3083b83e-5402-4cc3-a05e-b80a11c0e442.png)
+
+```
+template:
+    - sensor:
+        - unique_id: solar_average_daily_production
+          attributes:
+            friendly_name: Napi átlag termelés
+          state: >
+            {{ (states('sensor.solaredge_lifetime_energy') | float  / 1000 /
+            states('sensor.solar_days_since_installation') | int ) | float(1) | round(2) }}
+          unit_of_measurement: 'kWh'
+        - unique_id: energy_average_daily_consumption
+          attributes:
+            friendly_name: Napi átlag fogyasztás
+          state: >
+            {{ ( (states('sensor.w1000_import') | float - 
+            states('sensor.w1000_export') | float  + 
+            states('sensor.solaredge_lifetime_energy') | float  / 1000 ) /
+            states('sensor.solar_days_since_installation') | int ) | float(1) | round(2) }}
+          unit_of_measurement: 'kWh'
+        - unique_id: return_of_investment
+          attributes:
+            friendly_name: Várható megtérülés
+          state: >
+            {% set return = 0 %}
+            {% if (states('sensor.template_energy_average_daily_consumption') != 'unknown' and states('sensor.template_solar_average_daily_production') != 'unknown') %}
+                {% set yearly_cons = states('sensor.template_energy_average_daily_consumption') | float  * 365 %}
+                {% set yearly_prod = states('sensor.template_solar_average_daily_production') | float  * 365 %}
+                {% set discount_price = 36  %}
+                {% set market_price = 70.1  %}
+                {% set yearly_limit = 2523 %}
+                {% set solar_cost = 1340000 %}
+                {% if (yearly_cons < yearly_limit) %}
+                   {% set costs_wo_solar = ( yearly_cons * discount_price ) %}
+                {% else %}
+                   {% set costs_wo_solar = ( yearly_limit * discount_price + ( yearly_cons - yearly_limit ) * market_price ) %}
+                {% endif %}
+                {% if (yearly_cons - yearly_prod < yearly_limit) %}
+                   {% set costs_with_solar = ( yearly_cons - yearly_prod ) * discount_price %}
+                {% else %}
+                   {% set costs_with_solar = yearly_limit * discount_price + ( yearly_cons - yearly_prod - yearly_limit ) * market_price %}
+                {% endif %}
+                {% set return = solar_cost / ( costs_wo_solar - costs_with_solar ) %}
+            {% endif %}
+            {{ return | float(0) | round(1) }}
+          unit_of_measurement: 'év'
+
+
+sensor:
+- platform: template
+  sensors:
+    solar_days_since_installation:
+      value_template: "{{ ((as_timestamp(now()) - as_timestamp('2022-10-27 00:00:00')) | int /60/1440) | round(0) }}"
+      unit_of_measurement: 'Nap'
+      entity_id: input_datetime.solar_installaton,sensor.time
+      friendly_name: Telepítés óta eltelt napok
+```
